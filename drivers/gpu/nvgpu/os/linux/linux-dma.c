@@ -245,12 +245,14 @@ int nvgpu_dma_alloc_flags_sys(struct gk20a *g, unsigned long flags,
 		size_t size, struct nvgpu_mem *mem)
 {
 	struct device *d = dev_from_gk20a(g);
-	gfp_t gfps = GFP_KERNEL|__GFP_ZERO;
+	//gfp_t gfps = GFP_KERNEL|__GFP_ZERO;
+	gfp_t gfps = GFP_KERNEL|__GFP_ZERO | GFP_DMA;
 	dma_addr_t iova;
 	unsigned long dma_attrs = 0;
 	unsigned long vma_flags = 0;
 	void *alloc_ret;
 	int err;
+	flags = NVGPU_DMA_PHYSICALLY_ADDRESSED;
 
 	if (nvgpu_mem_is_valid(mem)) {
 		nvgpu_warn(g, "memory leak !!");
@@ -319,6 +321,18 @@ int nvgpu_dma_alloc_flags_sys(struct gk20a *g, unsigned long flags,
 	mem->aligned_size = size;
 	mem->aperture = APERTURE_SYSMEM;
 	mem->priv.flags = flags;
+	
+	nvgpu_log_info(g, " ");
+	nvgpu_log_info(g, "mem->mem_flags:    0x%08lX", mem->mem_flags);
+	nvgpu_log_info(g, "mem->priv.flags:   0x%08lX", mem->priv.flags);
+	nvgpu_log_info(g, "mem->aperture      0x%08X", mem->aperture);
+	nvgpu_log_info(g, "mem->aligned_size: 0x%08lX", mem->aligned_size);
+	nvgpu_log_info(g, "mem->gpu_va:       0x%08llX", mem->gpu_va);
+	nvgpu_log_info(g, "alloc_ret:         0x%08llX", (u64)alloc_ret);
+	nvgpu_log_info(g, "mem->cpu_va:       0x%08llX", (u64)mem->cpu_va);
+	nvgpu_log_info(g, "mem->size:         0x%08lX, size: 0x%08lX", mem->size, size);
+	nvgpu_log_info(g, "PAGE_SIZE:         0x%08lX", PAGE_SIZE);
+	nvgpu_log_info(g, "iova:              0x%08llX", iova);
 
 	dma_dbg_alloc_done(g, mem->size, "sysmem");
 

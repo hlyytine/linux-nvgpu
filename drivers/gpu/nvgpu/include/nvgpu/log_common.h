@@ -35,6 +35,11 @@ enum nvgpu_log_type {
 /*
  * Use this define to set a default mask.
  */
+
+//#define NVGPU_DEFAULT_DBG_MASK		0xFFFFFEF3      // gpu_dbg_reg,gpu_dbg_pte,gpu_dbg_map_v off
+//#define NVGPU_DEFAULT_DBG_MASK		0xFFFFFEF3      // gpu_dbg_re off
+//#define NVGPU_DEFAULT_DBG_MASK		0xFFFFFFFB      // Remove register access nvgpu_writel:43
+//#define NVGPU_DEFAULT_DBG_MASK        0x00400080         // Only Memory mappings, DMA allocation prints
 #define NVGPU_DEFAULT_DBG_MASK		U64(0)
 
 #define	gpu_dbg_info		BIT(0)	/* Lightly verbose info. */

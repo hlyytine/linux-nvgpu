@@ -42,16 +42,38 @@
 #define DMA_ERROR_CODE DMA_MAPPING_ERROR
 #endif
 
+/**
+ *     A CMA region is passed through from the host to the VM.
+ *     By default the CMA_PT (CMA passthrough) region in the host starts 
+ *     in 0x80000000 physical address (PA) and this is mapped in the 
+ *     CMA_VM at 0x4000000, then the offset is:
+ *        Offset = CMA_PT - CMA_VM
+ *        Offset = 0x80000000 - 0x40000000
+ *        Offset = 0x40000000
+ * 
+ */
+//#define CMA_OFFSET_TO_HOST_PA            ( 0x80000000 -  0x80000000)
+//#define CMA_VRAM_OFFSET_TO_HOST_PA       (0x100000000 - 0x100000000)
+#define CMA_VRAM_OFFSET_TO_HOST_PA       (0)
+#define CMA_OFFSET_TO_HOST_PA            (0)
+
 static u64 __nvgpu_sgl_ipa(struct gk20a *g, void *sgl)
 {
-	return sg_phys((struct scatterlist *)sgl);
+	if(sg_phys((struct scatterlist *)sgl) < 0x100000000)
+		return sg_phys((struct scatterlist *)sgl) + CMA_OFFSET_TO_HOST_PA;
+	else
+		return sg_phys((struct scatterlist *)sgl) + CMA_VRAM_OFFSET_TO_HOST_PA;
 }
-
 static u64 __nvgpu_sgl_phys(struct gk20a *g, void *sgl)
 {
 	struct device *dev = dev_from_gk20a(g);
 	struct gk20a_platform *platform = gk20a_get_platform(dev);
 	u64 ipa = sg_phys((struct scatterlist *)sgl);
+
+	if(ipa < 0x100000000)
+		ipa += CMA_OFFSET_TO_HOST_PA;
+	else
+		ipa += CMA_VRAM_OFFSET_TO_HOST_PA;
 
 	if (platform->phys_addr)
 		return platform->phys_addr(g, ipa, NULL);

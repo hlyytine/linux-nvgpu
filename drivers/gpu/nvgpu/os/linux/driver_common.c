@@ -47,6 +47,8 @@
 #include "scale.h"
 #include "driver_common.h"
 
+#include <linux/nvmap_exports.h>
+
 #define EMC3D_DEFAULT_RATIO 750
 #define NVGPU_BLCG_ENABLEMENT BIT(1)
 #define NVGPU_ELCG_ENABLEMENT BIT(3)
@@ -452,6 +454,15 @@ int nvgpu_probe(struct gk20a *g,
 	int err = 0;
 	struct device_node *np = dev->of_node;
 	bool disable_l3_alloc = false;
+
+	// TODO: address from DTB
+	nvgpu_info(g, "nvmap_dma_declare_coherent_memory(dev, 0x80000000, 0x80000000, 0x08000000, 0, 0, 0);");
+	err = nvmap_dma_declare_coherent_memory(dev, 0x80000000, 0x80000000, 0x08000000, 0, 0, 0);
+
+	if (err != 0) {
+		nvgpu_err(g, "nvmap_dma_declare_coherent_memory setup failed 2");
+		return err;
+	}
 
 	err = nvgpu_cic_rm_setup(g);
 	if (err != 0) {

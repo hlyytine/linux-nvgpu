@@ -12,6 +12,7 @@
  */
 
 #include <nvgpu/fuse.h>
+#include <nvgpu/log.h>
 
 #include <nvgpu/linux/soc_fuse.h>
 #include <nvgpu/linux/nvmem.h>
@@ -45,7 +46,10 @@ int nvgpu_tegra_fuse_read_gcplex_config_fuse(struct gk20a *g, u32 *val)
 
 int nvgpu_tegra_fuse_read_opt_gpc_disable(struct gk20a *g, u32 *val)
 {
-	return tegra_fuse_readl(FUSE_OPT_GPC_DISABLE_0, val);
+	// TODO: virtualize fuse read operations
+	//return tegra_fuse_readl(FUSE_OPT_GPC_DISABLE_0, val);
+	nvgpu_info(g, "WARNING: %s hardcode returning 0", __func__);
+	return 0;
 }
 
 int nvgpu_tegra_fuse_read_opt_emc_disable(struct gk20a *g, u32 *val)
