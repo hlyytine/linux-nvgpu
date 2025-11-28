@@ -85,7 +85,7 @@
 #endif
 
 #ifdef CONFIG_NVGPU_VPR
-extern struct device tegra_vpr_dev;
+#include <linux/nvmap_exports.h>
 #endif
 
 #ifdef CONFIG_TEGRA_BWMGR
@@ -109,11 +109,11 @@ static void gk20a_tegra_secure_page_destroy(struct gk20a *g,
 				       struct secure_page_buffer *secure_buffer)
 {
 #if defined(CONFIG_NVGPU_NVMAP_NEXT)
-	nvmap_dma_free_attrs(&tegra_vpr_dev, secure_buffer->size,
+	nvmap_dma_free_attrs(nvmap_get_vpr_dev(), secure_buffer->size,
 			(void *)(uintptr_t)secure_buffer->phys,
 			secure_buffer->phys, DMA_ATTR_NO_KERNEL_MAPPING);
 #else
-	dma_free_attrs(&tegra_vpr_dev, secure_buffer->size,
+	dma_free_attrs(nvmap_get_vpr_dev(), secure_buffer->size,
 			(void *)(uintptr_t)secure_buffer->phys,
 			secure_buffer->phys, DMA_ATTR_NO_KERNEL_MAPPING);
 #endif
@@ -696,23 +696,28 @@ int gk20a_tegra_init_secure_alloc(struct gk20a_platform *platform)
 		return 0;
 	}
 
+	if (!nvmap_get_vpr_dev()) {
+		nvgpu_log_info(g, "VPR dev handle NULL");
+		return 0;
+	}
+
 #if NVGPU_CPU_PAGE_SIZE > 4096
 	platform->secure_buffer_size += SZ_64K;
 #endif
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 8, 0)
-	tegra_vpr_dev.coherent_dma_mask = DMA_BIT_MASK(32);
+	nvmap_get_vpr_dev()->coherent_dma_mask = DMA_BIT_MASK(32);
 #endif
 #if defined(CONFIG_NVGPU_NVMAP_NEXT)
-	(void)nvmap_dma_alloc_attrs(&tegra_vpr_dev,
+	(void)nvmap_dma_alloc_attrs(nvmap_get_vpr_dev(),
 				    platform->secure_buffer_size, &iova,
 				    GFP_KERNEL, DMA_ATTR_NO_KERNEL_MAPPING);
 #else
-	(void)dma_alloc_attrs(&tegra_vpr_dev, platform->secure_buffer_size, &iova,
+	(void)dma_alloc_attrs(nvmap_get_vpr_dev(), platform->secure_buffer_size, &iova,
 				      GFP_KERNEL, DMA_ATTR_NO_KERNEL_MAPPING);
 #endif
 	/* Some platforms disable VPR. In that case VPR allocations always
 	 * fail. Just disable VPR usage in nvgpu in that case. */
-	if (dma_mapping_error(&tegra_vpr_dev, iova)) {
+	if (dma_mapping_error(nvmap_get_vpr_dev(), iova)) {
 #if NVGPU_VPR_RESIZE_SUPPORTED
 		tegra_unregister_idle_unidle(gk20a_do_idle);
 #endif

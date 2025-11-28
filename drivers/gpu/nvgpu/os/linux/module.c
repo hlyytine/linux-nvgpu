@@ -2125,9 +2125,12 @@ static void __exit gk20a_exit(void)
 	platform_driver_unregister(&gk20a_driver);
 }
 
-#ifdef MODULE_IMPORT_NS
+#if defined(NV_MODULE_IMPORT_NS_CALLS_STRINGIFY)
 MODULE_IMPORT_NS(DMA_BUF);
+#else
+MODULE_IMPORT_NS("DMA_BUF");
 #endif
+
 #ifdef CONFIG_GK20A_DEVFREQ
 MODULE_SOFTDEP("pre: governor_pod_scaling");
 #endif
